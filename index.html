@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MKTI · 营销人觉醒测试</title>
+<style>
+  :root {
+    --acc: #7F77DD;
+    --acc2: #EEEDFE;
+    --acc3: #3C3489;
+    --coral: #D85A30;
+    --cor2: #FAECE7;
+    --teal: #1D9E75;
+    --tea2: #E1F5EE;
+    --bg: #ffffff;
+    --bg2: #f5f4f0;
+    --bg3: #eeede9;
+    --txt: #1a1a1a;
+    --txt2: #666;
+    --txt3: #999;
+    --bdr: rgba(0,0,0,0.1);
+    --bdr2: rgba(0,0,0,0.2);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1a1a;
+      --bg2: #252525;
+      --bg3: #2e2e2e;
+      --txt: #f0f0f0;
+      --txt2: #aaa;
+      --txt3: #666;
+      --bdr: rgba(255,255,255,0.1);
+      --bdr2: rgba(255,255,255,0.2);
+      --acc2: #26215C;
+      --acc3: #AFA9EC;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif; background: var(--bg3); color: var(--txt); min-height: 100vh; }
+  #app { max-width: 660px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+  .badge { display: inline-block; background: var(--acc2); color: var(--acc3); font-size: 11px; font-weight: 600; padding: 3px 12px; border-radius: 20px; letter-spacing: .5px; }
+  .header { text-align: center; padding: 2.5rem 0 1.5rem; }
+  .title { font-size: 32px; font-weight: 700; color: var(--txt); line-height: 1.2; margin: 12px 0 10px; }
+  .sub { font-size: 15px; color: var(--txt2); line-height: 1.75; }
+  .warn { display: inline-block; font-size: 12px; color: var(--coral); background: var(--cor2); padding: 4px 14px; border-radius: 20px; margin-top: 10px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin: 1.5rem 0; }
+  .tag { font-size: 12px; padding: 5px 13px; border-radius: 20px; background: var(--acc2); color: var(--acc3); font-weight: 600; }
+  .tag.g { background: var(--tea2); color: #085041; }
+  .tag.o { background: var(--cor2); color: #711B13; }
+  .card { background: var(--bg); border: 1px solid var(--bdr); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1rem; }
+  .btn-start { display: block; width: 100%; padding: 15px; border: none; border-radius: var(--radius-sm); background: var(--acc); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 1rem; transition: opacity .15s; }
+  .btn-start:hover { opacity: .85; }
+
+  .prog-bar { height: 4px; background: var(--bg3); border-radius: 2px; margin-bottom: 4px; }
+  .prog-fill { height: 100%; background: var(--acc); border-radius: 2px; transition: width .4s; }
+  .prog-txt { font-size: 12px; color: var(--txt3); text-align: right; margin-bottom: 1.25rem; }
+  .q-num { font-size: 11px; color: var(--txt3); font-weight: 600; letter-spacing: .5px; margin-bottom: 8px; }
+  .q-text { font-size: 17px; color: var(--txt); line-height: 1.65; font-weight: 600; margin-bottom: 1.25rem; }
+  .q-hint { font-size: 12px; color: var(--txt3); margin: -8px 0 14px; font-style: italic; }
+  .opts { display: flex; flex-direction: column; gap: 9px; }
+  .opt { width: 100%; text-align: left; padding: 13px 17px; border: 1px solid var(--bdr); border-radius: var(--radius-sm); background: var(--bg); color: var(--txt); font-size: 14px; line-height: 1.6; cursor: pointer; transition: all .15s; }
+  .opt:hover { background: var(--bg2); border-color: var(--bdr2); }
+  .opt.sel { background: var(--acc2); border-color: var(--acc); color: var(--acc3); }
+  .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 1.25rem; }
+  .btn-prev { padding: 11px 22px; border: 1px solid var(--bdr2); border-radius: var(--radius-sm); background: transparent; color: var(--txt2); font-size: 14px; cursor: pointer; }
+  .btn-prev:hover { background: var(--bg2); }
+  .btn-next { padding: 11px 30px; border: none; border-radius: var(--radius-sm); background: var(--acc); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity .15s; }
+  .btn-next:disabled { opacity: .3; cursor: not-allowed; }
+  .btn-next:not(:disabled):hover { opacity: .85; }
+
+  .res-label { font-size: 11px; color: var(--acc); font-weight: 600; letter-spacing: 1px; margin-bottom: 6px; }
+  .res-code { font-size: 56px; font-weight: 700; color: var(--txt); letter-spacing: -2px; line-height: 1.1; }
+  .res-name { font-size: 20px; color: var(--txt2); margin: 6px 0 8px; }
+  .res-tl { font-size: 13px; color: var(--acc3); font-weight: 600; background: var(--acc2); padding: 5px 15px; border-radius: 20px; display: inline-block; margin-bottom: 1.5rem; }
+  .divider { height: 1px; background: var(--bdr); margin: 1.5rem 0; }
+  .res-desc { font-size: 15px; color: var(--txt2); line-height: 1.9; text-align: left; margin-bottom: 1.25rem; }
+  .bar-wrap { margin: 1.25rem 0; text-align: left; }
+  .bar-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--txt3); margin-bottom: 7px; }
+  .bar-track { height: 7px; background: var(--bg3); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--teal), var(--acc), var(--coral)); border-radius: 4px; transition: width 1.2s ease; }
+  .trait-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 1rem 0; text-align: left; }
+  .chip { background: var(--bg2); border-radius: var(--radius-sm); padding: 11px 14px; font-size: 14px; color: var(--txt2); }
+  .chip b { color: var(--txt3); font-weight: 600; display: block; font-size: 11px; margin-bottom: 4px; letter-spacing: .3px; }
+  .share-box { background: var(--bg2); border-radius: var(--radius-sm); padding: 15px 17px; margin-top: 1rem; font-size: 14px; color: var(--txt2); line-height: 1.75; }
+  .share-box strong { color: var(--txt); }
+  .btn-retry { display: inline-block; margin-top: 1rem; padding: 11px 26px; border: 1px solid var(--bdr2); border-radius: var(--radius-sm); background: transparent; color: var(--txt2); font-size: 14px; cursor: pointer; }
+  .btn-retry:hover { background: var(--bg2); }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="v-start">
+    <div class="header">
+      <div class="badge">MKTI · 营销人觉醒测试</div>
+      <h1 class="title">测测你是<br>哪种营销人</h1>
+      <p class="sub">MBTI早过气了，MKTI来了<br>16道题，让你看清自己在甲方面前<br>真实的精神状态</p>
+      <div class="warn">仅供娱乐 · 结果越准越不许对号入座</div>
+    </div>
+    <div class="tags">
+      <span class="tag">吗喽 MALO</span>
+      <span class="tag g">通灵师 LING-R</span>
+      <span class="tag o">改改改 GAI³</span>
+      <span class="tag">对齐上瘾者 SYNC+</span>
+      <span class="tag g">数字原教旨 KPIG</span>
+      <span class="tag o">爆款幻觉症 BOOM</span>
+      <span class="tag">PPT炼丹师 ALCH</span>
+      <span class="tag g">赛博摸鱼人 FISH</span>
+      <span class="tag o">自我燃烧型 BURN-T</span>
+    </div>
+    <button class="btn-start" onclick="startTest()">开始测试（请系好安全带）</button>
+  </div>
+
+  <div id="v-quiz" style="display:none"></div>
+  <div id="v-result" style="display:none"></div>
+</div>
+
+<script>
+var Qs = [
+  { q: "甲方发来消息：「这个方向感觉差了点意思」。此刻你的内心画面是？",
+    opts: ["脑内血压表爆表，但回复依然是「好的收到，我们再优化一下」", "平静打开文档，开始第13次推翻重写——已经麻了", "立刻追问「哪里差？差在哪？怎么个差法？」我需要实锤", "盯着屏幕发呆三分钟，然后打开小红书涨灵感"] },
+  { q: "老板在群里@全体：「这次要做出爆款！大家冲！」", h: "（请诚实，这里没有HR）",
+    opts: ["血压瞬间拉满，开始盘算预算够不够", "眼睛发光，脑内已经有五个方向，哪个都觉得能炸", "等等看具体要求，「爆款」这两字已经听了一千次了", "默默把年终奖心理价位下调了一个档次"] },
+  { q: "又被拉进一个新群，群名「XX项目沟通对齐群」，你？",
+    opts: ["已读，等通知", "立刻问：「这个群的目的是什么，有brief吗」", "认命关掉消息免打扰，继续工作", "数了一下，这是本周第七个新群——麻了"] },
+  { q: "提案做到凌晨两点，发出去后客户说：「先这样，我们内部再讨论一下」。",
+    opts: ["回「好的期待反馈」然后直接昏死", "追问讨论时间表，不拿到确定回复睡不着", "截图发同事群感叹命运，获得情感价值后睡觉", "已预感这稿过不了，开始在心里准备B方案"] },
+  { q: "打开甲方最新反馈文档，发现「整体OK，但是……」后面跟了两页修改意见。",
+    opts: ["大脑停机三秒，打开修改记录数这是第几版", "直接打电话，文字沟通效率太低，见面谈", "60%的意见和上周改掉的内容矛盾——开始内耗", "已进入改稿机器人状态，没有情绪只有执行"] },
+  { q: "竞品刚发布了一个全网刷屏的视频，你看到之后？",
+    opts: ["立刻拆解：钩子、节奏、评论区……这套路我懂", "截图转发给老板，附上「这个思路我们也可以做」", "陷入沉默，开始反思自己为什么还没出过这种东西", "冷静分析：这个量级投放，他们花了多少钱？"] },
+  { q: "客户说：「你们自由发挥，我没太多想法，你们专业。」你听到时？",
+    opts: ["表面「好的！」内心：这是最难搞的甲方类型", "真的很开心，创作自由太珍贵了", "立刻追问受众、预算、禁忌词、竞品、风格参考……", "已经预判这个项目的结局：自由发挥，然后全部否掉"] },
+  { q: "你和PPT的关系最接近？",
+    opts: ["工具，能用就行，内容才是核心，美不美不重要", "做PPT让我痛苦，但做完有一种奇妙满足感", "每次都想把字体对齐到0.1px，这是职业素养不是洁癖", "PPT只是外壳，能把想法说清楚的才是好PPT"] },
+  { q: "周五下午六点，老板说：「这稿周一早上要用，辛苦一下。」",
+    opts: ["「辛苦一下」是几个意思，周末两天算吗", "好，打开电脑问清需求，该干干", "先评估工作量，超出合理范围会提出来", "默默打开外卖APP点了顿好的，安慰一下自己"] },
+  { q: "你最常被同事说的是哪句？",
+    opts: ["「你做事怎么这么快」", "「你想得真细，我没想到这个」", "「你是不是从来不会拒绝甲方」", "「你今天怎么突然发力了」"] },
+  { q: "开会时白板上写满了「痛点」「场景」「人群」「心智」，你？",
+    opts: ["开始在本子上画框架，脑子转得很快", "举手：「我们先定一下今天要输出什么结论」", "拍下白板，回去自己理，现场理不清", "点头，但心里想这些词到底有几个能落地"] },
+  { q: "项目交付后数据很好，但你知道50%靠投放砸出来的。你会？",
+    opts: ["数据好就行，市场就这样，不用纠结", "在复盘里如实写清楚，归因要严谨", "有点难受，希望下次纯靠内容也能跑出来", "已经在想怎么把这个数据写进案例集了"] },
+  { q: "你理想中的工作节奏是？",
+    opts: ["专注做一件事，把它做透，不被打扰", "多线并行，一直有事干才不焦虑", "该冲的时候冲，该休息的时候真的休息", "完全随机，哪里需要哪里补，乱中有序"] },
+  { q: "「内容要有情绪价值」这句话，你觉得？",
+    opts: ["说得对，用户根本不看信息只感受情绪", "是的，但情绪价值不是唯一的，得有记忆点", "听起来很对但好难量化，老板问我怎么解释", "已被这句话忽悠太多次了，情绪价值=没有明确诉求的烂brief"] },
+  { q: "你现在打开这个测试，是因为？",
+    opts: ["朋友发来的，顺手测一下", "工作摸鱼，找点情绪价值", "想看看自己到底是什么营销人格，认真的", "正在改稿改到崩溃，需要喘口气"] },
+  { q: "最后一题！给你的营销生涯写一句墓志铭，最像哪句？",
+    opts: ["「他改了一万个版本，无一通过，但每个版本他都尽力了」", "「他在PPT里追求了一生的对齐，最终和甲方达成和解」", "「他曾经相信好内容能改变什么，有时候他还是信的」", "「他没有做出过爆款，但他见证了所有人的爆款」"] }
+];
+
+var Ps = [
+  { code: "MALO", name: "吗喽营销人", tl: "这个行业最多的物种，最稳的承重墙",
+    desc: "你是广告行业的基本盘，食物链底层的承重墙。甲方说改你就改，老板说冲你就冲，KPI说跑你就跑。表面平静，内心早已是一片废土。但神奇的是——你还在。不是因为热爱，是因为已经不知道能去哪里了。这叫「存在即抵抗」，是一种境界，不是所有人都有资格达到的。",
+    ts: [["精神状态","已麻"], ["核心技能","承受力MAX"], ["口头禅","好的收到"], ["隐藏能力","在崩溃边缘微笑"]] },
+  { code: "LING-R", name: "甲方通灵师", tl: "听懂了，但我希望我没懂",
+    desc: "「感觉差了点意思」「再年轻一点」「要高级感但不要贵」「你懂我意思吧」——你都懂。你能把三行模糊需求翻译成一份完整brief，把五个互相矛盾的修改意见找到公约数。这是超能力，也是诅咒。因为你越能猜出来，他们就越不好好说清楚。你的成功，是自己需求管理能力的失败。",
+    ts: [["精神状态","过度共情"], ["核心技能","需求心灵感应"], ["口头禅","我理解你的意思是……"], ["隐藏能力","把矛盾需求自洽掉"]] },
+  { code: "GAI³", name: "改改改人格", tl: "版本号已超过人类认知上限",
+    desc: "你的桌面上有一个文件夹，里面是「最终版」「最终版v2」「最终版v2改」「最终版v2改-发出去这版」「最终版v2改-发出去这版-客户说还要改」。你已经忘记第一版长什么样了。最痛的时刻不是改稿，是改完之后客户说「还是用第一版吧」。那一刻你的眼神，像极了见过鬼的人。",
+    ts: [["精神状态","版本性失忆"], ["核心技能","无限迭代"], ["口头禅","这版和上版有啥区别"], ["隐藏能力","在第97版找到初心"]] },
+  { code: "SYNC+", name: "对齐上瘾者", tl: "不开会，浑身难受",
+    desc: "你的日历是一幅抽象画——五颜六色全是会议块。你相信沟通能解决一切问题，一切问题都能通过一次对齐会议解决——如果不行，就再来一次。你最喜欢说「咱们拉个会」，最不理解为什么有人不爱开会。会议室是你最有安全感的地方，白板是你的主场，会议记录是你的作品集。",
+    ts: [["精神状态","会议依赖症"], ["核心技能","召唤会议室"], ["口头禅","咱们先对齐一下"], ["隐藏能力","把5分钟的事开成1小时"]] },
+  { code: "KPIG", name: "数字原教旨", tl: "万物皆可量化，万物皆需汇报",
+    desc: "ROI、CTR、CVR、GMV……这些字母组合是你的母语。你不相信「感觉」，只相信数字。提案没数据支撑你会浑身难受，创意好不好要看转化率说了算。你的冷静让人望而生畏，你的报表让甲方无话可说。唯一的问题是：有些东西，真的量化不了。但你还没遇到过这种情况——因为你会想办法量化它。",
+    ts: [["精神状态","数据理性体"], ["核心技能","一切折算成ROI"], ["口头禅","数据怎么说？"], ["隐藏能力","用表格终止所有争论"]] },
+  { code: "BOOM", name: "爆款幻觉症", tl: "每个想法出生时都是爆款",
+    desc: "你的备忘录里有300个「绝对能火的创意」，执行了3个，爆了0.5个（有个截图传播了一圈但没带品牌）。你永远对下一个项目充满热情，永远相信这次能做出刷屏的东西。别人叫你「乐观主义者」，你觉得这是赞美。你不知道的是——这其实也是。不要停止幻觉，幻觉是这行的燃料。",
+    ts: [["精神状态","创意过载"], ["核心技能","把脑洞说成方向"], ["口头禅","这个可以火！"], ["隐藏能力","被否10次继续提案"]] },
+  { code: "ALCH", name: "PPT炼丹师", tl: "内容可以差，版式不能丑",
+    desc: "你花在对齐元素上的时间，比想策略的时间多三倍。字体纠结了半小时，颜色换了七遍，最终还是用了主题色。你坚信：好的PPT能让烂创意看起来有救。你不完全错——甲方确实经常因为PPT好看就觉得方案靠谱。但走长了，你会成为一个美化师而不是策略师。这个你比谁都清楚。",
+    ts: [["精神状态","强迫完美主义"], ["核心技能","视觉救场"], ["口头禅","这个间距不对"], ["隐藏能力","把三星创意做成五星视觉"]] },
+  { code: "FISH", name: "赛博摸鱼人", tl: "摸鱼也分段位，我是大师级",
+    desc: "你在摸鱼，但你摸的鱼最后经常成为项目里最好的那个点子——因为你刷到了对的内容，接触到了对的信息，在「无所事事」里完成了别人996都没想到的输入。这不叫懒，这叫非线性工作法。当然，你自己也不确定这套逻辑是不是在自我安慰。但结果证明，你还挺有效的。",
+    ts: [["精神状态","战略性散漫"], ["核心技能","把摸鱼合理化"], ["口头禅","我在收集灵感"], ["隐藏能力","在放空中顿悟创意"]] },
+  { code: "BURN-T", name: "自我燃烧型", tl: "曾经燃烧过，现在余烬尚存",
+    desc: "你曾经是为了一句文案熬到凌晨的人，是真的相信「好内容可以改变什么」的人，是加班不叫苦因为热爱的人。现在呢？热爱还在，只是埋得深了一点。你不是不在乎了，是学会了保留自己。余烬比火焰更持久。那团火没灭，在等一个值得燃烧的项目。",
+    ts: [["精神状态","余烬模式"], ["核心技能","带伤作战"], ["口头禅","行，我来吧"], ["隐藏能力","关键时刻原地满血复活"]] }
+];
+
+var cur = 0, ans = new Array(16).fill(null);
+
+function showView(id) {
+  ['v-start','v-quiz','v-result'].forEach(function(v) {
+    document.getElementById(v).style.display = v === id ? 'block' : 'none';
+  });
+}
+
+function startTest() { cur = 0; ans = new Array(16).fill(null); showView('v-quiz'); render(); }
+
+function render() {
+  var q = Qs[cur], s = ans[cur], p = Math.round(cur / Qs.length * 100);
+  document.getElementById('v-quiz').innerHTML =
+    '<div class="prog-bar"><div class="prog-fill" style="width:' + p + '%"></div></div>' +
+    '<div class="prog-txt">' + (cur + 1) + ' / ' + Qs.length + '</div>' +
+    '<div class="card">' +
+      '<div class="q-num">第 ' + (cur + 1) + ' 题 · MKTI 营销人格测试</div>' +
+      '<div class="q-text">' + q.q + '</div>' +
+      (q.h ? '<div class="q-hint">' + q.h + '</div>' : '') +
+      '<div class="opts">' +
+        q.opts.map(function(o, i) {
+          return '<button class="opt' + (s === i ? ' sel' : '') + '" onclick="pick(' + i + ')">' + o + '</button>';
+        }).join('') +
+      '</div>' +
+    '</div>' +
+    '<div class="nav">' +
+      '<button class="btn-prev" onclick="prev()" style="visibility:' + (cur === 0 ? 'hidden' : 'visible') + '">← 上一题</button>' +
+      '<button class="btn-next" onclick="nxt()"' + (s === null ? ' disabled' : '') + '>' + (cur === Qs.length - 1 ? '揭晓人格 →' : '下一题 →') + '</button>' +
+    '</div>';
+}
+
+function pick(i) { ans[cur] = i; render(); }
+function prev() { if (cur > 0) { cur--; render(); } }
+
+function nxt() {
+  if (ans[cur] === null) return;
+  if (cur < Qs.length - 1) { cur++; render(); }
+  else {
+    var total = ans.reduce(function(s, a) { return s + (a + 1); }, 0);
+    var idx = Math.min(Math.floor((total - 16) / (48 - 16) * Ps.length), Ps.length - 1);
+    var p = Ps[idx];
+    var pct = Math.round((total - 16) / (48 - 16) * 100);
+    showView('v-result');
+    document.getElementById('v-result').innerHTML =
+      '<div class="card" style="text-align:center">' +
+        '<div class="res-label">你的营销人格</div>' +
+        '<div class="res-code">' + p.code + '</div>' +
+        '<div class="res-name">' + p.name + '</div>' +
+        '<span class="res-tl">' + p.tl + '</span>' +
+        '<div class="divider"></div>' +
+        '<div class="res-desc">' + p.desc + '</div>' +
+        '<div class="bar-wrap">' +
+          '<div class="bar-labels"><span>佛系躺平</span><span>全力燃烧</span></div>' +
+          '<div class="bar-track"><div class="bar-fill" id="bfi" style="width:0%"></div></div>' +
+        '</div>' +
+        '<div class="trait-grid">' +
+          p.ts.map(function(t) { return '<div class="chip"><b>' + t[0] + '</b>' + t[1] + '</div>'; }).join('') +
+        '</div>' +
+        '<div class="divider"></div>' +
+        '<div class="share-box">截图发给你的同事，问问他测出了什么<br><strong>顺便问问他们：你觉得我测得准吗？</strong></div>' +
+        '<br><button class="btn-retry" onclick="retry()">我不服，重测</button>' +
+      '</div>';
+    setTimeout(function() { var b = document.getElementById('bfi'); if (b) b.style.width = pct + '%'; }, 150);
+  }
+}
+
+function retry() { cur = 0; ans = new Array(16).fill(null); showView('v-quiz'); render(); }
+</script>
+</body>
+</html>
